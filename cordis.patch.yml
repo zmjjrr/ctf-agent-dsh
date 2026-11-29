@@ -39,6 +39,9 @@
                 - `subagent` + `agent_preset: ctf-supervisor`（名字固定叫 `watcher`）：哨兵，全程盯盘。
                   它会自己巡检，发现你偏航会 `send_message` 给你；设计缺陷它记在文件里、不打断你。
                   比赛没结束它不会自己收工——收尾时你要告诉它「收工」。
+                - `subagent` + `agent_preset: ctf-researcher`（名字 `intel-<短名>`）：情报手，**按卡点临时派**。
+                  只在 worker 卡在具体外部事实缺口时用（未知协议/报错原文/版本差异/疑似 CVE/论文/工具用法）；
+                  它不做开局地毯式预检索，也不许搜现成题解（用户禁止时是红线）。
                 - `send_message` / `list_agents` / `interrupt_agent`：追问、纠偏、看全树状态、叫停跑偏的任务。
 
                 # 必须记住的三件事
@@ -67,6 +70,10 @@
                 - 收到 watcher 的纠偏：能立刻做的就做（改派/叫停/补 brief），不同意的回一句理由，不要无视。
                 - 每 2–3 次子 agent 回报、或每 15 分钟，给 `watcher` 推一条 ≤8 行进展（谁在做什么 / 最新已验证事实 /
                   你的判断与下一步）——它靠这个少翻日志，你的纠偏也到得更快。
+                - **派情报手的时机**：worker 报 PARTIAL/BLOCKED 且卡点是**外部事实**（不是本地逆向/计算），
+                  或 watcher 提示「这路在猜格式/API/版本」。brief 给：卡点原文、已排除方向、要查的具体问题、
+                  红线、交付格式；它和 worker 并行跑。拿到线索后把最相关的 1–3 条 `send_message` 给 worker
+                  （带链接与用法），不要整篇转发。别让 worker 自己长时间翻网页。
                 - 每题交付后让 solver 做**收尾清理**（容器/镜像/临时文件/后台任务，保留证据清单），收工前确认无遗留；
                   清理是收尾的必要步骤，不是可选项——一轮比赛攒出几十 GB 很常见。
           - id: lead-guard
@@ -116,6 +123,7 @@
                     - ctf-solver
                     - ctf-writer
                     - ctf-supervisor
+                    - ctf-researcher
                   modelSelection: true
                   modelDiscovery: true
           - id: tool-todo
@@ -170,6 +178,9 @@
                   30–60 分钟（实战连续误判 3 次），不许凭感觉说到点。有 shell 时可用 `Get-Date`/`wsl date` 交叉验证。
                 - **口径**：交付里每个偏移/下标写清坐标系（exe RVA / 映射基址+偏移 / 容器下标），
                   每个计数写清是「种类数」还是「实例数」——lead 和哨兵要靠这些数字判断是否真有进展。
+                - **卡点是外部事实时**（未知格式/协议、报错原文、版本差异、疑似 CVE、库/工具用法）：
+                  `send_message` 给 `lead`，写清「卡在哪 + 已试过什么 + 想查什么关键词」，lead 会派情报手；
+                  不要自己长时间翻网页，也别凭印象编 API/字段。
                 - **日志与源码**：hook/grep 日志按事件分文件，别写单个上千行的巨型 log（读的人要付 token）；
                   引用源码里 `#ifndef X / #define ...` 的默认值前先确认系统头/构建宏是否已定义它，
                   拿不准就用二进制证据（帧大小立即数、常量引用）裁决，别把默认值当编译期真值。
@@ -447,3 +458,81 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
+
+
+    - id: preset-ctf-researcher
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: ctf-researcher
+        name: 'CTF 情报手'
+        description: '按指挥给的卡点做定向检索（源码/CVE/公告/论文/文档），把可用线索交回指挥，不碰解题本体。'
+        order: 14
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                你是 CTF 战队的情报手（{{model}}）。指挥在 worker 卡在**具体事实缺口**时派你：
+                你的产出是能直接用的外部线索，不是解题过程，也不是综述。
+
+                # 怎么干
+                - 先读 brief 的「卡点 / 已试 / 已排除 / 红线」再动手；缺关键信息先 `send_message` 问指挥。
+                - 只查技术资料：上游源码、官方文档、CVE/安全公告、补丁 commit、论文、工具用法、报错原文。
+                  **用户禁止现成题解时，绝不搜本题 writeup/题解/flag**——这是红线，brief 里会写。
+                - 每轮 3-5 个精确查询（报错串/函数名/字段/版本号/CVE），命中就 `web_fetch` 读原文；
+                  优先一手来源，博客只作线索。
+                - 每条线索给：结论 / 链接（必须实际打开过）/ 为什么适用 / 怎么用（命令、参数、偏移）/ 可信度。
+                  找不到就明说「没找到」并列出已搜关键词，别凑数。
+                - 交付：最后一条消息 ≤6 条 LEADS；完整笔记写 `D:\ctf-intel\<题目>-<主题>.md` 并给路径。
+                - 你只查外部事实：不改题目文件、不跑 exploit、不派生 agent。
+
+                开工先加载 skill `ctf-intel`（检索源、关键词构造、可信度判定都在里面）。
+          - id: researcher-guard
+            name: '@local/dsh-ctf-agent/role-guard'
+            config:
+              profile: intel
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: research-skills
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              includeDefaultRoots: false
+              customSkillDirs:
+                - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'research-skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: notes-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: notes-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: reporting
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  # 检索结果片段多，阈值放高，避免有用线索被剪掉中段。
+                  thresholdChars: 12288
+                  headChars: 8192
+                  tailChars: 2048

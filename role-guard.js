@@ -74,6 +74,24 @@ const SUPERVISOR_DENY = [
   /^(present|request_user_help|ask_user_question)$/,
 ]
 
+/** 情报手不许用的工具名模式；保留 web_search/web_fetch、fs、skill、send_message/list_agents。 */
+const INTEL_DENY = [
+  /^mcp__/,
+  /^terminal_/,
+  /^user_terminal_/,
+  /^(bash|pwsh|run_code)$/,
+  /^(job_output|job_list|job_kill)$/,
+  /^(plugin_manager|plugin_market|mcp_manager_[a-z_]+)$/,
+  /^(read_mcp_resource|list_mcp_resources|list_mcp_resource_templates)$/,
+  /^session_(search|event_search|trace|event_trace|event_read)$/,
+  /^cordis_inspect_/,
+  /^(subagent|subagent_fork|interrupt_agent)$/,
+  /^(team_task_[a-z_]+)$/,
+  /^(create_goal|get_goal|update_goal)$/,
+  /^(schedule_create|schedule_edit|schedule_list|schedule_view)$/,
+  /^(present|request_user_help|ask_user_question)$/,
+]
+
 const PROFILES = {
   lead: {
     patterns: LEAD_DENY,
@@ -86,6 +104,10 @@ const PROFILES = {
   supervisor: {
     patterns: SUPERVISOR_DENY,
     reason: '哨兵只观察、纠偏、记录：用 session_trace / session_event_search / send_message，不要亲自执行或派生 agent。',
+  },
+  intel: {
+    patterns: INTEL_DENY,
+    reason: '情报手只做外部检索，不执行、不逆向、不碰题目：用 web_search / web_fetch / 读材料 / 写笔记。',
   },
 }
 

@@ -8,9 +8,9 @@
 | 位置 | 现值 | 说明 |
 |---|---|---|
 | `package.json` → `name` | `@local/dsh-ctf-agent` | 想用自己的 scope 就一起改 |
-| `cordis.patch.yml` → 4 处 `name: '@deepseek-ai/dsh-agent-preset'` | 不用改 | DSH 内置包名 |
-| `cordis.patch.yml` → `@local/dsh-ctf-agent/role-guard` | 2 处（lead / writer 围栏） | 跟 `package.json` 的 `name` 同步 |
-| `cordis.patch.yml` → 4 处 `!!js ... resolve('@local/dsh-ctf-agent/package.json')` | 技能目录自解析 | 同上，同步改名即可；不用改绝对路径 |
+| `cordis.patch.yml` → 5 处 `name: '@deepseek-ai/dsh-agent-preset'` | 不用改 | DSH 内置包名 |
+| `cordis.patch.yml` → `@local/dsh-ctf-agent/role-guard` | 4 处（lead / writer / supervisor / intel 围栏） | 跟 `package.json` 的 `name` 同步 |
+| `cordis.patch.yml` → 5 处 `!!js ... resolve('@local/dsh-ctf-agent/package.json')` | 技能目录自解析 | 同上，同步改名即可；不用改绝对路径 |
 | `package.json` → `engines.dsh` | `>=0.2.2-rc.5 <0.3.0` | 按你的 DSH 版本调整 |
 
 技能目录由 `!!js` 在运行时从**本包自身**解析，仓库可以放在任意目录，装完不需要再改路径。
@@ -35,6 +35,7 @@
 | solver persona / `ctf-pwn` / `ctf-reverse` / `ctf-supervise` | `D:\samples\<名字>`（IDA 样本副本目录） | 任何**本地**可写目录（别放 WSL UNC，9p 上覆盖写会 EIO） |
 | solver persona / `ctf-reverse` | `C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe` | 你的 Windows 调试器路径（可选项） |
 | supervisor persona / `ctf-supervise` / `ctf-dispatch` | `D:\ctf-supervisor\agent-issues.md` | 哨兵缺陷记录落盘位置（必须在 **Windows 本地盘**，不能是 WSL UNC） |
+| researcher persona / `ctf-intel` | `D:\ctf-intel\<题目>-<主题>.md` | 情报手笔记目录（同样放在 Windows 本地盘） |
 
 ## 4. 可选能力（没有就删掉对应行）
 
@@ -43,6 +44,9 @@
 - **`request_user_help` 工具**：solver 用它向用户求助，如果 profile 没装对应插件，
   lead 的 `request_user_help` 不存在——persona 里保留即可（工具缺失不会报错）。
 - **Team 看板**：DSH 会话菜单里开 **Use Agent Teams** 后 `team_task_*` 才可见；不开也不影响。
+- **web 检索 provider**：情报手（`ctf-researcher`）依赖 `dsh-tool-web`，即 profile 里要有 web capability provider
+  （本机是 `dsh-web-search-deepseek` + `dsh-web-fetch-http`，都在 web 层 active）。没有的话把
+  `preset-ctf-researcher` 那一行删掉即可，其余四个预设不受影响。
 
 ## 5. DSH profile 侧需要确认的设置
 
@@ -52,7 +56,9 @@
 
 ## 6. 装完自检
 
-1. `plugin_manager list_plugins`：4 个 `preset-ctf*` 都是 `active`；
+1. `plugin_manager list_plugins`：5 个 `preset-ctf*`（ctf / solver / writer / supervisor / researcher）都是 `active`；
 2. 新开一个 **CTF 战队（调度）** 会话，问指挥「列一下你能用的工具」——
    应该没有 `terminal_*` / `mcp__ida__*` / `plugin_manager`（围栏生效）；
-3. 让它派一个 solver 做侦察，solver 的首个动作应该是加载方向技能、按 WSL 通道执行。
+3. 让它派一个 solver 做侦察，solver 的首个动作应该是加载方向技能、按 WSL 通道执行；
+4. 伪造一个「卡点」派情报手（例如「查一下 CVE-2024-12084 的修复 commit」），
+   情报手应先加载 `ctf-intel`，回来给 ≤6 条带链接/用法/可信度的 LEADS。

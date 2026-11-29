@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "CTF 战队",
-    "description": "主 agent 只调度：拆题、并发派发给解题子 agent、汇总 flag，最后派写手出题解；另有常驻哨兵 watcher 巡检全程，发现偏航就纠偏、发现工具/环境缺陷就记录。新建会话时选「CTF 战队（调度）」预设；指挥没有 shell/IDA/写盘，执行类工具由 role-guard 围栏强制挡掉。内含 7 个方向技能（web/pwn/reverse/crypto/misc/v8/writeup）、指挥手册与哨兵手册，按本机 WSL 执行通道（gdb+pwndbg/pwntools）与 9p 写盘坑编写。"
+    "description": "主 agent 只调度：拆题、并发派发给解题子 agent、汇总 flag，最后派写手出题解；另有常驻哨兵 watcher 巡检全程，以及按卡点临时派出的情报手（定向检索源码/CVE/论文/文档）。新建会话时选「CTF 战队（调度）」预设；指挥没有 shell/IDA/写盘，执行类工具由 role-guard 围栏强制挡掉。内含 7 个方向技能（web/pwn/reverse/crypto/misc/v8/writeup）、指挥手册、哨兵手册与情报手册。"
   }
 }

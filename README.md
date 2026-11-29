@@ -8,10 +8,11 @@
           │  只做：拆题、写 brief、并发派发、盯进度、汇总 flag
           ├─> ctf-solver ×N   单题解题手（pwsh + WSL 工具链 + 技能库）
           ├─> ctf-writer      题解写手（读写 + pwsh 覆盖写 + present）
-          └─> ctf-supervisor  哨兵 watcher（读全会话事件，纠偏 + 记录，不解题）
+          ├─> ctf-supervisor  哨兵 watcher（全程巡检，纠偏 + 记录，不解题）
+          └─> ctf-researcher  情报手 intel（按卡点定向检索：源码/CVE/论文/文档）
 ```
 
-## 四个预设
+## 五个预设
 
 | 预设 | 角色 | 有什么 | 没有什么 |
 |---|---|---|---|
@@ -19,6 +20,7 @@
 | `ctf-solver` | 解题手 | pwsh、WSL（gdb+pwndbg/python3.12+pwntools/z3/…）、读写文件、glob/grep、`web_search`/`web_fetch`、`skill` + CTF 技能库、IDA MCP、todo、`send_message` | 问用户（有问题上报 lead）、派生新 agent |
 | `ctf-writer` | 写手 | 读写文件、**pwsh**（WSL UNC 覆盖写只能靠 shell）、glob/grep、`web_fetch`、`skill` + 写题解规范、`present` | IDA/MCP、交互式终端、插件管理、子 agent 通信 |
 | `ctf-supervisor` | 哨兵 | `session_trace`/`session_event_search`/`session_event_read`（跨会话观测）、`list_agents`、`send_message`、`wait_agent`（当 sleep 用）、读写问题记录、`skill` + `ctf-supervise` 手册 | shell、IDA、web、派生 agent、用户交互、`present` |
+| `ctf-researcher` | 情报手 | `web_search`/`web_fetch`、读材料、glob/grep、写检索笔记、`send_message`/`list_agents`、`skill` + `ctf-intel` 手册 | shell、IDA、答题/exploit、派生 agent、用户交互、`present` |
 
 ### 角色围栏（强制，不靠提示词）
 
@@ -30,6 +32,7 @@
 
 `profile: lead` 额外禁用 `wait_agent`（等待应该结束回合，完成通知会叫醒指挥）；
 `profile: writer` 放行 pwsh/读写/检索，挡掉 IDA/终端/插件管理/子 agent 通信；
+`profile: intel` 只留 web 检索/读材料/写笔记，挡掉执行、IDA、派生 agent；
 `profile: supervisor` 挡掉执行类工具、IDA/终端、插件管理、派生 agent、用户交互，只留观测 + 消息 + 记录。
 
 想放行/多拦某个工具，改 `cordis.patch.yml` 里对应围栏行的 `allow` / `extraDeny`
@@ -131,6 +134,8 @@
 3. 指挥会**先派 watcher**，再建看板、并发派题，并在对话里持续更新 `题目 → flag` 表。
    每个子 agent 是独立会话，可在左侧会话树里点开看过程；watcher 也会出现在树里，能看到它的巡检与纠偏。
 4. 比赛期间：watcher 发现问题会主动给指挥/子 agent 发消息——你可以在左侧点开它看发现了什么；
+   worker 卡在**外部事实缺口**（未知协议、报错原文、版本差异、疑似 CVE、论文/工具用法）时，
+   指挥会临时派一个 `ctf-researcher` 做定向检索（**不是开局预检索**），拿到线索后转给对应 worker；
    赛后看 `D:\ctf-supervisor\agent-issues.md` 就知道 agent 本身还有哪些要改。
 5. 收尾时说「把已解出的题整理成 writeup」，它会派 `ctf-writer` 并用 `present` 交付文件，
    同时通知 watcher 收工并给总结。
@@ -221,10 +226,16 @@
 |---|---|
 | `ctf-supervise` | 巡检清单与信号阈值、A/B/C 三级动作、消息格式、缺陷记录模板、交接与收工 |
 
+**情报技能（`research-skills/`，只有情报手可见）**
+
+| 技能 | 内容 |
+|---|---|
+| `ctf-intel` | 卡点→关键词构造、一手来源优先级（源码/CVE/公告/论文/文档）、版本对齐与可信度分级、LEADS 交付格式 |
+
 技能按「本机实际有什么」写，每个方向开头都有执行通道/路径/覆盖写坑的说明。
 加自己的技能：放进 `skills/<name>/SKILL.md`（frontmatter 要 `name` + `description`），
-指挥专用的放 `leader-skills/`，哨兵专用的放 `supervisor-skills/`；换目录改 `cordis.patch.yml`
-里的 `customSkillDirs`。
+指挥专用的放 `leader-skills/`，哨兵专用的放 `supervisor-skills/`，情报手专用的放 `research-skills/`；
+换目录改 `cordis.patch.yml` 里的 `customSkillDirs`。
 
 ## 已知边界
 
@@ -232,6 +243,8 @@
 - **哨兵成本**：实测 35 分钟 ≈ 3.7M tokens（97% 是缓存读，fresh input+output 仅 124k）；5 分钟一轮。
   不想用就不派它（其余三个预设照常）；中途想停就给 watcher 发「暂停巡检」。
 - **Team 看板**：会话菜单打开 **Use Agent Teams** 后 `team_task_*` 对整棵树可见（围栏没拦）。
+- **情报手**：需要 profile 有 web 检索/fetch provider（本机是 `dsh-web-search-deepseek` + `dsh-web-fetch-http`）；
+  同题同一卡点只派一次，通常 5–15 分钟返回；用户禁止现成题解时它只查技术资料，这条红线写进 brief。
 - **成本**：每个 solver 是一次独立会话；`ctf-dispatch` 里的墙钟时间盒和「同题 ≤2 路」就是为了控成本。
 - **只读分析**：见上面「设计取舍」。
 
@@ -256,11 +269,12 @@ plugin_manager install_bundle target='<本仓库目录>'
 - 目录结构：
 
 ```
-cordis.patch.yml       # 4 个 agent preset 的声明（人格 + 工具 + 技能目录）
+cordis.patch.yml       # 5 个 agent preset 的声明（人格 + 工具 + 技能目录）
 role-guard.js          # 角色围栏：隐藏/拒绝不该有的工具（执行时也拦）
 skills/                # 解题技能（solver / writer 可见）：web pwn reverse crypto misc v8 writeup
 leader-skills/         # 指挥技能：ctf-dispatch
 supervisor-skills/     # 哨兵技能：ctf-supervise
+research-skills/       # 情报手技能：ctf-intel
 locale/  icon.svg      # 插件市场展示元数据
 docs/CUSTOMIZE.md      # 移植清单
 ```

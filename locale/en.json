@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "CTF Team",
-    "description": "A dispatcher-only lead agent: split each challenge into a self-contained brief, fan out to solver subagents in parallel, collect flags, and hand off to a writeup writer; a resident watcher supervises the whole run, correcting course and recording tool/environment defects. Pick the \"CTF 战队（调度）\" preset for a new session; the lead has no shell, IDA, or file writes, and a role-guard fence enforces it. Ships seven skills (web/pwn/reverse/crypto/misc/v8/writeup), a dispatch playbook and a supervisor playbook, written for this machine's WSL execution channel and its 9p overwrite quirk."
+    "description": "A dispatcher-only lead agent: split each challenge into a self-contained brief, fan out to solver subagents in parallel, collect flags, and hand off to a writeup writer; a resident watcher supervises the run, and a targeted researcher agent is dispatched on demand to search source/CVE/papers/docs for a stuck worker. Pick the \"CTF 战队（调度）\" preset for a new session; the lead has no shell, IDA, or file writes, and a role-guard fence enforces it. Ships seven domain skills, a dispatch playbook, a supervisor playbook and an intel playbook."
   }
 }
