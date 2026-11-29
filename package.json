@@ -1,40 +1,40 @@
 {
-    "name":  "@local/dsh-ctf-agent",
-    "version":  "0.2.0",
-    "private":  true,
-    "description":  "CTF 战队：主 agent 只做调度，解题与题解派给子 agent，哨兵全程盯盘。",
-    "type":  "module",
-    "exports":  {
-                    "./role-guard":  "./role-guard.js",
-                    "./icon":  "./icon.svg",
-                    "./package.json":  "./package.json"
-                },
-    "files":  [
-                  "role-guard.js",
-                  "cordis.patch.yml",
-                  "locale/*.json",
-                  "icon.svg",
-                  "README.md",
-                  "skills",
-                  "leader-skills",
-                  "supervisor-skills",
-                  "research-skills"
-              ],
-    "keywords":  [
-                     "dsh",
-                     "deepseek-harness",
-                     "agent-preset",
-                     "ctf",
-                     "multi-agent",
-                     "supervisor"
-                 ],
-    "engines":  {
-                    "dsh":  "\u003e=0.2.2-rc.5 \u003c0.3.0"
-                },
-    "dsh":  {
-                "bundle":  {
-                               "patch":  "./cordis.patch.yml"
-                           }
-            },
-    "license":  "MIT"
+  "name": "@local/dsh-ctf-agent",
+  "version": "0.3.0",
+  "private": true,
+  "description": "CTF 战队：主 agent 只做调度，解题与题解派给子 agent，哨兵全程盯盘。",
+  "type": "module",
+  "exports": {
+    "./role-guard": "./role-guard.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "role-guard.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "skills",
+    "leader-skills",
+    "supervisor-skills",
+    "research-skills"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-preset",
+    "ctf",
+    "multi-agent",
+    "supervisor"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
 }
