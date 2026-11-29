@@ -1,0 +1,17 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- CTF team: a mission flag planted above a shell prompt. -->
+  <rect x="8.6" y="4.5" width="2.8" height="27" rx="1.4" fill="url(#ctf-pole)"/>
+  <path d="M11.4 6 L28.8 11.4 L11.4 16.8 Z" fill="url(#ctf-flag)"/>
+  <path d="M13.2 21.6 L17.6 24.6 L13.2 27.6" stroke="#3FD3C6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="19.6" y="25.2" width="6.2" height="2.2" rx="1.1" fill="#3FD3C6"/>
+  <defs>
+    <linearGradient id="ctf-flag" x1="20" y1="6" x2="20" y2="16.8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB35C"/>
+      <stop offset="1" stop-color="#E8433F"/>
+    </linearGradient>
+    <linearGradient id="ctf-pole" x1="10" y1="4.5" x2="10" y2="31.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9FB3D1"/>
+      <stop offset="1" stop-color="#5B6B8C"/>
+    </linearGradient>
+  </defs>
+</svg>
