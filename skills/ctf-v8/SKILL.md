@@ -4,6 +4,9 @@ description: V8/JS 引擎 pwn 手册：d8+snapshot 启动、版本与沙箱判�
 whenToUse: 挑战给了 d8 / snapshot_blob.bin / Chrome 或 Node 引擎相关二进制，或题目是 JS 引擎漏洞利用时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-pwn（V8 利用）与 up-reverse`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # V8 方向
 
 V8 题的最大浪费是**每个 agent 从零点重新发明偏移**。做法固定：先把 d8 跑起来，再用现场工具量偏移，别背常量。

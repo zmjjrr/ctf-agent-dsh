@@ -4,6 +4,9 @@ description: Crypto 方向 CTF 手册：RSA 各类攻击、分组密码模式利
 whenToUse: 挑战给了数学参数（n/e/c、密钥流、密文段）、加密脚本或提示是编码/古典密码时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-crypto`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # Crypto 方向
 
 **WSL 的 python3.12 已经装好 `pwn`(pwntools)、`z3`、`gmpy2`、`sympy`、`Crypto`、`pyelftools`**，

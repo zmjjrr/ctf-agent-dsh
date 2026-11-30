@@ -4,6 +4,9 @@ description: 写 CTF writeup 的固定流程与模板：从指挥给的 HOW/FILE
 whenToUse: 指挥让你写题解/汇总结题报告时；或要把已解出的题整理成可分享文档时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-writeup`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # 写 writeup
 
 ## 交付位置（以本规范为准）

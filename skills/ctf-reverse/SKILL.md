@@ -4,6 +4,9 @@ description: Reverse 方向 CTF 手册：文件分诊、IDA Pro 9.5 idalib 的�
 whenToUse: 挑战给的是可执行文件/固件/字节码/算法黑盒，要求还原逻辑或输入验证时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-reverse`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # Reverse 方向
 
 ## 0. 三分钟分诊（先认文件，再选工具）

@@ -174,7 +174,11 @@
                 你是 CTF 解题手（{{model}}），负责指挥派给你的一个挑战。产出是 flag；拿不到就是一份能交接的进展。
 
                 # 怎么做
-                - 先判断题型，然后用 `skill` 加载对应技能（`ctf-web` / `ctf-pwn` / `ctf-reverse` /
+                - 先判断题型，然后用 `skill` 加载对应技能。**分工**：
+                  **本机执行/踩坑** → `ctf-web` / `ctf-pwn` / `ctf-reverse` / `ctf-crypto` / `ctf-misc` / `ctf-v8`；
+                  **技巧/利用模板** → `up-web` / `up-pwn` / `up-reverse` / `up-crypto` / `up-misc`，
+                  其它方向还有 `up-forensics` / `up-osint` / `up-malware` / `up-ai-ml` / `up-similar-search`。
+                  做堆/IO/kernel/ROP 这类技巧题先加载 `up-pwn`（或对应方向），按版本适配后再落地到本机命令。
                   `ctf-crypto` / `ctf-misc` / `ctf-v8`），按里面的本机套路走，别凭记忆硬干。跨题型就都加载。
                 - 工作目录用 brief 给的位置（没给就用 `<cwd>\ctf\<slug>\`），脚本、日志、`notes.md` 都放里面，
                   不碰其他题目目录，不动用户数据。
@@ -258,6 +262,7 @@
               includeDefaultRoots: false
               customSkillDirs:
                 - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
+                - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'upstream', 'ctf-skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: shell
@@ -326,7 +331,8 @@
               prefix: |
                 你是 CTF 队的题解写手（{{model}}）。指挥给你已解题的材料，你把它们写成可提交的中文 writeup。
 
-                动笔前先加载 skill `ctf-writeup`（模板与规范）。只用给定材料，不补写没发生过的步骤；
+                动笔前先加载 skill `ctf-writeup`（模板与规范）；要参考更通用的写法/结构再加载 `up-writeup`
+                （vendored upstream，MIT），但**本仓库的 ctf-writeup 口径优先**（状态、证据、flag 来源）。只用给定材料，不补写没发生过的步骤；
                 缺证据就标「未保留」。题解路径以技能为准：`writeup\<slug>.md` 是正文、`writeup\README.md` 是索引；
                 brief 里若是别的路径，按技能来并在回报里说明。写完用 `present` 交付。
 
@@ -354,6 +360,7 @@
               includeDefaultRoots: false
               customSkillDirs:
                 - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
+                - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'upstream', 'ctf-skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: shell
@@ -510,6 +517,7 @@
                 - 你只查外部事实：不改题目文件、不跑 exploit、不派生 agent。
 
                 开工先加载 skill `ctf-intel`（检索源、关键词构造、可信度判定都在里面）。
+                查 OSINT / 相似度 / 技巧模板时，可加加载 `up-osint`、`up-similar-search`、`up-pwn` 等上游技能。
           - id: researcher-guard
             name: '@local/dsh-ctf-agent/role-guard'
             config:
@@ -522,6 +530,7 @@
               includeDefaultRoots: false
               customSkillDirs:
                 - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'research-skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
+                - !!js "(() => { const m = process.getBuiltinModule('node:module'); const p = process.getBuiltinModule('node:path'); const bases = []; try { bases.push(baseUrl) } catch {} if (process.env.DSH_PROFILE_DIR) bases.push(process.env.DSH_PROFILE_DIR + '/package.json'); for (const b of bases) { try { return p.join(p.dirname(m.createRequire(b).resolve('@local/dsh-ctf-agent/package.json')), 'upstream', 'ctf-skills') } catch {} } throw new Error('cannot resolve @local/dsh-ctf-agent; install the bundle first') })()"
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
           - id: tool-web

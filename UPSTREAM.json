@@ -1,0 +1,22 @@
+{
+  "repo": "https://github.com/ljagiello/ctf-skills",
+  "license": "MIT",
+  "pinned_sha": "976fa55dca4b9aac0a9a6377954ad80fab1684fc",
+  "pinned_date": "2026-11-30",
+  "vendor_dir": "upstream/ctf-skills",
+  "prefix": "up-",
+  "skills": [
+    "up-ai-ml",
+    "up-crypto",
+    "up-forensics",
+    "up-malware",
+    "up-misc",
+    "up-osint",
+    "up-pwn",
+    "up-reverse",
+    "up-similar-search",
+    "up-web",
+    "up-writeup"
+  ],
+  "stale_after_days": 45
+}

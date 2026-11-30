@@ -231,10 +231,34 @@
 |---|---|
 | `ctf-intel` | 卡点→关键词构造、一手来源优先级（源码/CVE/公告/论文/文档）、版本对齐与可信度分级、LEADS 交付格式 |
 
+**上游技巧技能（`upstream/ctf-skills/`，vendored，solver / writer / intel 可见）**
+
+| 技能 | 内容 |
+|---|---|
+| `up-web` / `up-pwn` / `up-reverse` / `up-crypto` / `up-misc` | 各方向攻击技巧、利用模板、工具语法（来自 [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT） |
+| `up-forensics` / `up-osint` / `up-malware` / `up-ai-ml` / `up-similar-search` | 本地没有的额外方向 |
+| `up-writeup` | 通用题解写法参考（本地 `ctf-writeup` 口径优先） |
+
+**分工**：本地经验（`ctf-*`）管本机执行通道、已验证命令与踩坑；上游技巧（`up-*`）管攻击模式、利用模板与工具语法。两者冲突时以本机实测为准，并在 `agent-issues.md` 记录。
+同步方式见 [docs/UPSTREAM.md](docs/UPSTREAM.md)（`node scripts/sync-upstream.mjs --check` / `--update`）。
+
 技能按「本机实际有什么」写，每个方向开头都有执行通道/路径/覆盖写坑的说明。
 加自己的技能：放进 `skills/<name>/SKILL.md`（frontmatter 要 `name` + `description`），
 指挥专用的放 `leader-skills/`，哨兵专用的放 `supervisor-skills/`，情报手专用的放 `research-skills/`；
 换目录改 `cordis.patch.yml` 里的 `customSkillDirs`。
+
+## 上游技能同步
+
+上游 [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)（MIT）以 `up-*` 前缀 vendored 在
+`upstream/ctf-skills/`，固定 commit 记在 `UPSTREAM.json`。检查 / 更新：
+
+```powershell
+node scripts/sync-upstream.mjs            # 对比 upstream/main：落后或超过 45 天 → 退出码 2
+node scripts/sync-upstream.mjs --update   # 拉最新 main、替换目录、更新 pinned commit
+```
+
+更新后：`plugin_manager remove_bundle` → `install_bundle`，并新开会话（preset 的技能列表要重载；
+技能正文本身随文件监听生效）。详细约定见 [docs/UPSTREAM.md](docs/UPSTREAM.md)。
 
 ## 已知边界
 
@@ -274,8 +298,12 @@ skills/                # 解题技能（solver / writer 可见）：web pwn reve
 leader-skills/         # 指挥技能：ctf-dispatch
 supervisor-skills/     # 哨兵技能：ctf-supervise
 research-skills/       # 情报手技能：ctf-intel
+upstream/ctf-skills/   # vendored 上游技巧技能（up-*，MIT）
+UPSTREAM.json          # 上游固定 commit / 同步日期 / 陈旧阈值
+scripts/sync-upstream.mjs  # 上游检查/同步脚本
 locale/  icon.svg      # 插件市场展示元数据
 docs/CUSTOMIZE.md      # 移植清单
+docs/UPSTREAM.md       # 上游同步约定
 ```
 
 - 贡献方式见 [CONTRIBUTING.md](CONTRIBUTING.md)；许可见 [LICENSE](LICENSE)（MIT）。

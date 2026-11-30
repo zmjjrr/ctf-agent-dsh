@@ -54,7 +54,14 @@
 - `permission-presets`：CTF 要跑 exploit/容器，通常选 `danger-full-access`（或按需 `workspace-write`）；
 - `agent-preset-registry`：`default` 保持 `standard`，CTF 预设按会话手动选即可。
 
-## 6. 装完自检
+## 6. 上游技能同步
+
+技巧类技能 `up-*` 是从 [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)（MIT）vendored 的，固定 commit 在 `UPSTREAM.json`。
+开工前/每月跑一次：`node scripts/sync-upstream.mjs`（落后或超过 45 天退出码 2）；
+需要更新：`node scripts/sync-upstream.mjs --update`，然后重装 bundle 并新开会话。
+上游新增方向时，把 `up-<方向>` 加进 `UPSTREAM.json` 的 `skills` 列表再同步。
+
+## 7. 装完自检
 
 1. `plugin_manager list_plugins`：5 个 `preset-ctf*`（ctf / solver / writer / supervisor / researcher）都是 `active`；
 2. 新开一个 **CTF 战队（调度）** 会话，问指挥「列一下你能用的工具」——

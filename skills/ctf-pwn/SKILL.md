@@ -4,6 +4,9 @@ description: Pwn 方向 CTF 手册：本机执行通道（WSL 里的 gdb/pwndbg/
 whenToUse: 挑战给了 Linux ELF/Windows PE 二进制，要求 getshell、读 flag 或绕过校验时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-pwn`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # Pwn 方向
 
 ## 0. 执行环境（先看这一节，能省半小时）

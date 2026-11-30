@@ -4,6 +4,9 @@ description: Web 方向 CTF 手册：本机 HTTP 侦察、源码审计 sinks、S
 whenToUse: 挑战是 HTTP 服务、源码包、后台、API、网页游戏，或题干给了 URL/端口时。
 ---
 
+> **技巧参考**：攻击模式 / 利用模板 / 工具语法优先加载上游技能 `up-web`（vendored from [ljagiello/ctf-skills](https://github.com/ljagiello/ctf-skills)，MIT，见 `upstream/ctf-skills/`）。
+> 本技能只维护**本机执行通道、已验证命令与踩坑**；两者冲突时，以实测为准并回报给 lead。
+
 # Web 方向
 
 ## 0. 三分钟侦察（先做这个，别急着猜漏洞）
