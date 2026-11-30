@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-ctf-agent",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "CTF 战队：主 agent 只做调度，解题与题解派给子 agent，哨兵全程盯盘。",
   "type": "module",
