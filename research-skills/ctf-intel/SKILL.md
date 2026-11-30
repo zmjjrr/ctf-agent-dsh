@@ -46,6 +46,15 @@ whenToUse: 你被指挥派来查某个具体卡点（未知格式、报错原文
   - `待验证`：博客/论坛/论文推断——必须写"需在本地验证什么"。
 - **不编造**：字段名、偏移、参数、API 一律带来源；没看到就写"未确认"。
 
+## 3.5 技巧模板检索（heap / kernel / IO 利用）
+
+当卡点是「知道该用什么技巧，但不确定细节/参数/版本差异」时，走模板检索模式：
+
+- 先从 brief 里确认**技巧名**（House of Orange、FSOP、unsorted bin attack、tcache poisoning、ret2dlresolve、SROP、Dirty Pipe …），再按下面顺序查；
+- how2heap（shellphish）对应目录；glibc 源码 `malloc/malloc.c`、`libio/`（**版本必须对齐**：`ldd --version`、libc 符号、build id）；pwndbg/pwntools 文档与命令；Phrack/论文/ctf-wiki 技术页（只作线索，参数回源码/手册核实）。
+- 输出必须是能直接用的：`模板名称 + 适用 libc/内核版本 + 前置条件（堆布局/leak/可控字段）+ 最小代码片段 + 怎么验证`。模板里的偏移/结构与目标版本不同时，明确写「需要重新标定，别直接套」。
+- **同题 writeup 不作模板来源**（用户禁止时是红线）；拿不到就直说。
+
 ## 4. 交付格式（≤6 条，按可用性排序）
 
 ```
