@@ -56,7 +56,7 @@ for p in pkts[:20]: print(p.summary())
 - **USB HID 键盘**：解析 `USBHID`（需要 `usbhid` 层，scapy 有 `scapy.layers.usb`），
   左Shift 位 + keycode 表 → 还原按键（脚本 30 行，先找 `1.11.1` 之类的设备地址）。
 - **FTP/SMTP**：同样找 `USER/PASS/MAIL FROM`。
-- 有密码的 pcap（802.11 WPA）→ WSL 里没有 aircrack，转 BLOCKED 或找官方解密方法。
+- 有密码的 pcap（802.11 WPA）→ WSL 里没有 aircrack：报 lead 换工具/换环境（工具缺失不是解题能力问题），**别标 BLOCKED 收工**。
 - 先看协议分布：`from collections import Counter; print(Counter(p.summary().split()[1] for p in pkts).most_common(10))`
 
 ## 2. 图片隐写（Windows 3.13 有 PIL/opencv；WSL 有 binwalk/strings/steghide）

@@ -16,7 +16,7 @@ wsl.exe -e bash -lc 'cd ~/pwn-challenges/X/Y && ./d8 --allow-natives-syntax -e "
 ```
 - 常见目录：`d8`（或 `d8.release`）、`snapshot_blob.bin`、`rootfs/`、`pwn`（wrapper 脚本，用 nsjail/chroot 起 d8）。
 - 有 `snapshot_blob.bin` 就必须配套：`./d8 --snapshot_blob=snapshot_blob.bin ...`，snapshot 与版本不匹配会直接起不来。
-- **本地能跑通 d8 + 能执行 `--allow-natives-syntax` 是前提**；跑不通先报 BLOCKED（附报错），别硬啃。
+- **本地能跑通 d8 + 能执行 `--allow-natives-syntax` 是前提**；跑不通先报 lead 换环境/工具（附报错），别硬啃，也别标 BLOCKED 收工。
 - 版本锚：`./d8 --version`；`strings d8 | grep -m3 -i 'v8 version'`。同版本官方源码/commit 决定哪些已知 bug 可用。
 - wrapper 里看 `/flag` 是否被 seccomp/nsjail 限制：`cat pwn`，`strings pwn | grep -i -E 'flag|seccomp|nsjail'`。
 
